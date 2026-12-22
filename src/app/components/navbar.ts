@@ -10,6 +10,7 @@ import { CONTACT } from '../access.config';
         <div class="links">
           <a class="link hide-sm" href="#modulos">Módulos</a>
           <a class="link hide-sm" href="#servicios">Servicios</a>
+          <a class="link hide-sm" href="#tutorial">Tutorial JSON</a>
           <a class="link hide-sm" href="#acceso">Acceso demo</a>
           <a class="link" href="#cotizar">
             Cotizar

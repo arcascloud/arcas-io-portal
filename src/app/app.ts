@@ -6,11 +6,12 @@ import { Navbar } from './components/navbar';
 import { QuoteForm } from './components/quote-form';
 import { QuoteSummary } from './components/quote-summary';
 import { Services } from './components/services';
+import { TutorialJsonFacturaFirmada } from './components/tutorial-json-factura-firmada';
 import { CONTACT } from './access.config';
 import { QuoteStore } from './quote.store';
 
 @Component({
-  imports: [Navbar, Hero, ModuleList, Services, Login, QuoteSummary, QuoteForm],
+  imports: [Navbar, Hero, ModuleList, Services, TutorialJsonFacturaFirmada, Login, QuoteSummary, QuoteForm],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

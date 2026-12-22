@@ -1,0 +1,32 @@
+<section id="tutorial" class="tut">
+  <div class="wrap">
+    <h1>Cómo armar el JSON de factura firmada (JWS + JAdES)</h1>
+    <p class="sub">Tutorial para programadores e IA: siete pasos, del comprobante al archivo verificable. Reprodúcelo como un video o avanza paso a paso.</p>
+    <div class="bar">
+      <button class="main" (click)="alternarReproduccion()">{{ reproduciendo() ? 'Pausar' : 'Reproducir' }}</button>
+      <button (click)="anterior()">Anterior</button>
+      <button (click)="siguiente()">Siguiente</button>
+      @if (hasTTS) {
+        <label><input type="checkbox" [checked]="narracion()" (change)="cambiarNarracion($event)" /> Narración en voz alta</label>
+      }
+    </div>
+    <div class="prog" aria-hidden="true"><i [style.width.%]="progreso()"></i></div>
+    <div class="grid">
+      <nav aria-label="Pasos"><ol>
+        @for (paso of pasos; track paso.titulo; let i = $index) {
+          <li><button [attr.aria-current]="i === actual() ? 'step' : null" (click)="irA(i)">{{ paso.nav }}</button></li>
+        }
+      </ol></nav>
+      <main class="stage" aria-live="polite">
+        @for (paso of pasos; track paso.titulo; let i = $index) {
+          <section class="step" [class.on]="i === actual()">
+            <h2>{{ paso.titulo }}</h2>
+            <p class="say">{{ paso.say }}</p>
+            <pre>@for (linea of paso.code; track $index; let k = $index) {<span class="l" [style.transition-delay.ms]="k * 90">{{ linea || ' ' }}</span>}</pre>
+            <p class="warn"><b>{{ paso.warnTitulo }}</b>{{ paso.warn }}</p>
+          </section>
+        }
+      </main>
+    </div>
+  </div>
+</section>

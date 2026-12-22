@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  --tut-bg: #f4f6f8;
+  --tut-surf: #fff;
+  --tut-ink: #14202b;
+  --tut-mut: #5a6b7a;
+  --tut-line: #d5dde5;
+  --tut-acc: #0b7a75;
+  --tut-accsoft: #dff1ef;
+  --tut-warnbg: #fff4d6;
+  --tut-warnbd: #c98a00;
+  --tut-code: #0f1c26;
+  --tut-codeink: #d8e6ef;
+  --tut-hl: #7fe0d6;
+  box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    --tut-bg: #0d151c;
+    --tut-surf: #131f29;
+    --tut-ink: #e6eef4;
+    --tut-mut: #93a5b4;
+    --tut-line: #263643;
+    --tut-acc: #3fc1b8;
+    --tut-accsoft: #12312f;
+    --tut-warnbg: #2b2410;
+    --tut-warnbd: #c9a13a;
+    --tut-code: #0a1218;
+  }
+}
+* { box-sizing: border-box; }
+.tut {
+  background: var(--tut-bg);
+  color: var(--tut-ink);
+  font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif;
+  padding: 40px 0 56px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--tut-mut); margin: 0 0 16px; max-width: 62ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+button {
+  font: inherit;
+  border: 1px solid var(--tut-line);
+  background: var(--tut-surf);
+  color: var(--tut-ink);
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 40px;
+}
+button:hover { border-color: var(--tut-acc); }
+button.main { background: var(--tut-acc); border-color: var(--tut-acc); color: #fff; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  button.main { color: #06201e; }
+}
+button:focus-visible, input:focus-visible { outline: 3px solid var(--tut-acc); outline-offset: 2px; }
+label { color: var(--tut-mut); display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.prog { height: 4px; background: var(--tut-line); border-radius: 2px; overflow: hidden; margin-bottom: 16px; }
+.prog i { display: block; height: 100%; width: 0; background: var(--tut-acc); transition: width .5s; }
+.grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+nav ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--tut-line); }
+nav li button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  background: none;
+  padding: 8px 12px;
+  color: var(--tut-mut);
+  min-height: 36px;
+  margin-left: -2px;
+  border-left: 2px solid transparent;
+}
+nav li button[aria-current="step"] {
+  color: var(--tut-ink);
+  font-weight: 600;
+  border-left-color: var(--tut-acc);
+  background: var(--tut-accsoft);
+}
+.stage { background: var(--tut-surf); border: 1px solid var(--tut-line); border-radius: 8px; padding: 20px; min-width: 0; }
+.step { display: none; }
+.step.on { display: block; }
+h2 { margin: 0 0 10px; font-size: 1.25rem; }
+.say {
+  font-size: 1.05rem;
+  margin: 0 0 16px;
+  max-width: 68ch;
+  border-left: 3px solid var(--tut-acc);
+  padding-left: 12px;
+}
+pre {
+  background: var(--tut-code);
+  color: var(--tut-codeink);
+  border-radius: 6px;
+  padding: 14px;
+  margin: 0 0 14px;
+  overflow-x: auto;
+  font: 13px/1.6 ui-monospace, Consolas, "Cascadia Mono", monospace;
+  tab-size: 2;
+}
+pre .l { display: block; opacity: 0; transform: translateX(-6px); transition: opacity .35s, transform .35s; white-space: pre; }
+.on pre .l { opacity: 1; transform: none; }
+pre .l.k { color: var(--tut-hl); }
+.warn {
+  background: var(--tut-warnbg);
+  border: 1px solid var(--tut-warnbd);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0;
+  font-size: .95rem;
+}
+.warn b { display: block; margin-bottom: 2px; }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
+  nav ol { display: flex; overflow-x: auto; border-left: 0; border-bottom: 2px solid var(--tut-line); }
+  nav li button {
+    white-space: nowrap;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 6px 6px 0 0;
+  }
+  nav li button[aria-current="step"] { border-bottom-color: var(--tut-acc); }
+  label { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  pre .l, .prog i { transition: none; opacity: 1; transform: none; }
+}

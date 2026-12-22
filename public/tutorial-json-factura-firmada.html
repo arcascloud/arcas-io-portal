@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cómo armar el JSON de factura firmada (JWS + JAdES)</title>
+<meta name="claude:search" content="Tutorial animado paso a paso para programadores e IA sobre cómo construir un JSON de factura electrónica firmada con JWS y JAdES: payload, canonicalización, cabecera protegida con x5c, firma RS256, sello de tiempo, OCSP/CRL y verificación. Incluye narración y código Node.js. Similar a un video explicativo.">
+<style>
+:root{--bg:#f4f6f8;--surf:#fff;--ink:#14202b;--mut:#5a6b7a;--line:#d5dde5;--acc:#0b7a75;--accsoft:#dff1ef;--warnbg:#fff4d6;--warnbd:#c98a00;--code:#0f1c26;--codeink:#d8e6ef;--hl:#7fe0d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d151c;--surf:#131f29;--ink:#e6eef4;--mut:#93a5b4;--line:#263643;--acc:#3fc1b8;--accsoft:#12312f;--warnbg:#2b2410;--warnbd:#c9a13a;--code:#0a1218}}
+:root[data-theme="dark"]{--bg:#0d151c;--surf:#131f29;--ink:#e6eef4;--mut:#93a5b4;--line:#263643;--acc:#3fc1b8;--accsoft:#12312f;--warnbg:#2b2410;--warnbd:#c9a13a;--code:#0a1218}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 16px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--acc)}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.main{color:#06201e}}
+:root[data-theme="dark"] button.main{color:#06201e}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{color:var(--mut);display:flex;gap:6px;align-items:center;margin-left:auto}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
+.grid{display:grid;grid-template-columns:240px 1fr;gap:16px}
+nav ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+nav li button{width:100%;text-align:left;border:0;border-radius:0 6px 6px 0;background:none;padding:8px 12px;color:var(--mut);min-height:36px;margin-left:-2px;border-left:2px solid transparent}
+nav li button[aria-current="step"]{color:var(--ink);font-weight:600;border-left-color:var(--acc);background:var(--accsoft)}
+.stage{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:20px;min-width:0}
+.step{display:none}.step.on{display:block}
+h2{margin:0 0 10px;font-size:1.25rem}
+.say{font-size:1.05rem;margin:0 0 16px;max-width:68ch;border-left:3px solid var(--acc);padding-left:12px}
+pre{background:var(--code);color:var(--codeink);border-radius:6px;padding:14px;margin:0 0 14px;overflow-x:auto;font:13px/1.6 ui-monospace,Consolas,"Cascadia Mono",monospace;tab-size:2}
+pre .l{display:block;opacity:0;transform:translateX(-6px);transition:opacity .35s,transform .35s;white-space:pre}
+.on pre .l{opacity:1;transform:none}
+pre .l.k{color:var(--hl)}
+.warn{background:var(--warnbg);border:1px solid var(--warnbd);border-radius:6px;padding:10px 12px;margin:0;font-size:.95rem}
+.warn b{display:block;margin-bottom:2px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}nav ol{display:flex;overflow-x:auto;border-left:0;border-bottom:2px solid var(--line)}nav li button{white-space:nowrap;border-left:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0}nav li button[aria-current="step"]{border-bottom-color:var(--acc)}label{margin-left:0}}
+@media (prefers-reduced-motion:reduce){pre .l,.prog i{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Cómo armar el JSON de factura firmada (JWS + JAdES)</h1>
+<p class="sub">Tutorial para programadores e IA: siete pasos, del comprobante al archivo verificable. Reprodúcelo como un video o avanza paso a paso.</p>
+<div class="bar">
+<button class="main" id="play">Reproducir</button>
+<button id="prev">Anterior</button>
+<button id="next">Siguiente</button>
+<label><input type="checkbox" id="tts"> Narración en voz alta</label>
+</div>
+<div class="prog" aria-hidden="true"><i id="pg"></i></div>
+<div class="grid">
+<nav aria-label="Pasos"><ol id="nav"></ol></nav>
+<main class="stage" aria-live="polite">
+
+<section class="step">
+<h2>El mapa: tres piezas dentro de un solo JSON</h2>
+<p class="say">La factura firmada es el comprobante más un bloque llamado firmaElectronica. Ese bloque tiene tres piezas: protected dice quién firma y cuándo, header guarda las pruebas para validar años después, y signature es la firma matemática.</p>
+<pre>{
+  ...comprobante,                 // 1. datos tributarios
+  "firmaElectronica": {
+    "protected": "…",             // 2. identidad del firmante (x5c, sigT)
+    "header": { "etsiU": [ … ] }, // 3. sello de tiempo y revocación (LTV)
+    "signature": "…"              // firma RS256 sobre protected + payload
+  }
+}</pre>
+<p class="warn"><b>Confirma con el protocolo</b>El ejemplo que recibimos pone sigTst, xVals y rVals directo en header. El estándar JAdES (ETSI TS 119 182-1) los agrupa en el arreglo etsiU.</p>
+</section>
+
+<section class="step">
+<h2>Paso 1: el payload con los datos tributarios</h2>
+<p class="say">Primero arma la cabecera de la factura y los ítems. Respeta nombres, tipos y formato exactos: el dinero como texto con dos decimales y las fechas en ISO. Cualquier cambio después de firmar invalida todo.</p>
+<pre>{
+  "cai": "&lt;CAI asignado por el SAR&gt;",
+  "rangoDesde": "000-001-01-00120001",
+  "rangoHasta": "000-001-01-00127000",
+  "fechalimite": "2026-12-31",
+  "fechaEmisionfactura": "2026-11-18",
+  "rtn_obligado": "05019015748557",
+  "nrofactura": 120068,
+  "subTotal": "570.00", "impuesto": "74.35",
+  "descuento": "0.00", "total": "644.35",
+  "items": [{ "codbarra": "7501234567890", "cantidad": "2.00",
+              "precioventa": "250.00", "impuesto": "65.22",
+              "subTotal": "500.00", "descuento": "0.00" }]
+}</pre>
+<p class="warn"><b>Valida antes de firmar</b>Totales cuadrados con los ítems, nrofactura dentro del rango, fecha dentro de fechalimite. Firmar un dato incorrecto lo deja incorrecto para siempre.</p>
+</section>
+
+<section class="step">
+<h2>Paso 2: fijar los bytes exactos que se firman</h2>
+<p class="say">Una firma protege bytes, no objetos. Dos JSON equivalentes con distinto orden de llaves dan firmas distintas. Canonicaliza el comprobante sin el bloque de firma y conviértelo a base64url.</p>
+<pre>const { firmaElectronica, ...comprobante } = factura; // se firma SIN la firma
+const canonico   = canonicalize(comprobante);         // RFC 8785 (JCS)
+const payloadB64 = Buffer.from(canonico, 'utf8').toString('base64url');</pre>
+<p class="warn"><b>Confirma con el protocolo</b>El ejemplo no dice cómo se serializa el payload. JCS es una suposición razonable, pero debe confirmarse antes de producción.</p>
+</section>
+
+<section class="step">
+<h2>Paso 3: el objeto protected con el certificado (x5c)</h2>
+<p class="say">Aquí va la identidad del firmante. La cadena de certificados X.509 va en x5c, en base64 estándar y con el certificado de la empresa primero. Estos campos quedan cubiertos por la firma, nadie puede cambiarlos después.</p>
+<pre>const cert = new X509Certificate(pemEmpresa);
+const protegido = {
+  alg: 'RS256', typ: 'jose+json', cty: 'application/json',
+  'x5t#S256': createHash('sha256').update(cert.raw).digest('base64url'),
+  sigT: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+  x5c: [cert.raw, ...intermedias].map(c =&gt; c.toString('base64')),
+  crit: ['sigT'],
+};
+const protectedB64 = Buffer.from(JSON.stringify(protegido)).toString('base64url');</pre>
+<p class="warn"><b>Detalles que fallan</b>En RFC 7515, protected viaja como cadena base64url, no como objeto. Además, un SHA-256 en base64url mide 43 caracteres; el valor de ejemplo recibido es más corto. JAdES exige crit con sigT.</p>
+</section>
+
+<section class="step">
+<h2>Paso 4: la firma criptográfica (signature)</h2>
+<p class="say">La firma se calcula sobre el texto protected, un punto y el payload. Usa la llave privada de la empresa con RSA y SHA-256. La llave nunca sale del servidor, del HSM o de la API del proveedor de certificados.</p>
+<pre>const signingInput = `${protectedB64}.${payloadB64}`;
+const signature = sign('RSA-SHA256', Buffer.from(signingInput), llavePrivada)
+                    .toString('base64url');</pre>
+<p class="warn"><b>Llave en HSM o nube</b>Si el proveedor no entrega el archivo .pfx, reemplaza solo la línea de sign() por la llamada a su API. El resto no cambia.</p>
+</section>
+
+<section class="step">
+<h2>Paso 5: header con sello de tiempo y revocación (LTV)</h2>
+<p class="say">Esto permite validar la firma años después, aunque el certificado haya vencido. Pide un sello de tiempo RFC 3161 a una autoridad TSA, adjunta los certificados de validación y las respuestas OCSP o CRL de ese momento.</p>
+<pre>// El sello cubre el texto base64url de la firma
+const imprint = createHash('sha256').update(signature, 'ascii').digest();
+const tst = await pedirSelloDeTiempo(TSA_URL, imprint);   // RFC 3161, DER
+
+const header = { etsiU: [
+  { sigTst: { tstTokens: [{ val: tst.toString('base64') }] } },
+  { xVals:  cadena.map(c =&gt; ({ x509Cert: c.toString('base64') })) },
+  { rVals:  { ocspVals: [ocspB64], crlVals: [crlB64] } },
+] };</pre>
+<p class="warn"><b>Antes de construirlo</b>Confirma si el SAR exige TSA y OCSP/CRL, y cuáles TSA acepta. El OCSP se consulta en la URL del certificado y la CRL en su punto de distribución.</p>
+</section>
+
+<section class="step">
+<h2>Paso 6: ensamblar y verificar</h2>
+<p class="say">Une comprobante y firma en un solo archivo. Quien reciba la factura debe poder repetir cinco comprobaciones. Si una falla, el documento no es confiable.</p>
+<pre>const firmado = { ...comprobante,
+  firmaElectronica: { protected: protectedB64, header, signature } };
+
+// Verificación (lado receptor)
+// 1. quitar firmaElectronica, canonicalizar y comparar con el payload
+// 2. verificar RS256 sobre `${protected}.${payload}` con x5c[0]
+// 3. validar la cadena x5c contra raíces confiables
+// 4. validar tstToken: imprint = sha256(signature) y sigT ≤ hora del sello
+// 5. validar OCSP/CRL vigentes a la hora del sello</pre>
+<p class="warn"><b>Prueba negativa obligatoria</b>Cambia un solo carácter del total y confirma que la verificación falla. Si pasa, hay un error de canonicalización.</p>
+</section>
+
+<section class="step">
+<h2>Instrucción lista para un LLM</h2>
+<p class="say">Si usas IA para generar el código, dale esta especificación completa y exige pruebas. Así evitas que invente campos o saltos de formato.</p>
+<pre>Rol: ingeniero de software. Tarea: implementar en Node.js (TypeScript)
+firmarFactura(comprobante) y verificarFactura(json).
+Reglas:
+- Payload = comprobante sin firmaElectronica, canonicalizado (RFC 8785).
+- JWS JSON: protected (base64url) con alg RS256, typ jose+json,
+  cty application/json, x5t#S256, sigT, x5c, crit ["sigT"].
+- header.etsiU con sigTst (RFC 3161), xVals y rVals (OCSP/CRL).
+- Llave detrás de una interfaz SignerProvider (P12, HSM o API).
+- No inventes campos; si el protocolo no define algo, dilo y pregunta.
+Entrega: código, pruebas (firma válida, payload alterado, cert vencido).</pre>
+<p class="warn"><b>Fuente de verdad</b>La fuente de verdad es el protocolo técnico oficial del SAR. Este tutorial sigue JWS (RFC 7515) y JAdES (ETSI TS 119 182-1); donde el ejemplo recibido difiere, gana el protocolo.</p>
+</section>
+
+</main>
+</div>
+</div>
+<script>
+(function(){
+var steps=[].slice.call(document.querySelectorAll('.step')),nav=document.getElementById('nav'),
+play=document.getElementById('play'),tts=document.getElementById('tts'),pg=document.getElementById('pg'),
+cur=0,playing=false,timer=null,hasTTS='speechSynthesis' in window;
+if(!hasTTS){tts.parentNode.style.display='none'}
+steps.forEach(function(s,i){
+  var li=document.createElement('li'),b=document.createElement('button');
+  b.textContent=s.querySelector('h2').textContent.replace(/^Paso \d: /,'');
+  b.onclick=function(){stop();go(i)};li.appendChild(b);nav.appendChild(li);
+  var pre=s.querySelector('pre'),txt=pre.textContent;pre.textContent='';
+  txt.split('\n').forEach(function(line,k){
+    var sp=document.createElement('span');sp.className='l';sp.textContent=line||' ';
+    sp.style.transitionDelay=(k*90)+'ms';pre.appendChild(sp)});
+});
+function go(n){
+  cur=Math.max(0,Math.min(steps.length-1,n));
+  steps.forEach(function(s,i){s.classList.toggle('on',i===cur)});
+  [].forEach.call(nav.querySelectorAll('button'),function(b,i){
+    if(i===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  pg.style.width=((cur+1)/steps.length*100)+'%';
+  if(hasTTS)speechSynthesis.cancel();
+  if(playing)schedule();
+}
+function schedule(){
+  clearTimeout(timer);
+  var say=steps[cur].querySelector('.say').textContent;
+  if(hasTTS&&tts.checked){
+    var u=new SpeechSynthesisUtterance(say);u.lang='es-ES';
+    u.onend=function(){if(playing)advance()};speechSynthesis.speak(u);
+  }else{
+    var words=say.split(/\s+/).length;
+    timer=setTimeout(advance,Math.max(9000,words*420+4000));
+  }
+}
+function advance(){if(cur>=steps.length-1){stop();return}go(cur+1)}
+function stop(){playing=false;clearTimeout(timer);if(hasTTS)speechSynthesis.cancel();play.textContent='Reproducir'}
+play.onclick=function(){
+  if(playing){stop();return}
+  if(cur>=steps.length-1)cur=0;
+  playing=true;play.textContent='Pausar';go(cur);
+};
+document.getElementById('prev').onclick=function(){stop();go(cur-1)};
+document.getElementById('next').onclick=function(){stop();go(cur+1)};
+tts.onchange=function(){if(playing)go(cur)};
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'){stop();go(cur+1)}
+  if(e.key==='ArrowLeft'){stop();go(cur-1)}
+  if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play.click()}
+});
+go(0);
+})();
+</script>
+</body>
+</html>
