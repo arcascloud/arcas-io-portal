@@ -28,5 +28,17 @@
         }
       </main>
     </div>
+    <section class="recursos" aria-label="Recursos y documentación">
+      <h2>Recursos y documentación</h2>
+      <div class="recursos-grid">
+        @for (recurso of recursos; track recurso.url) {
+          <a class="recurso" [href]="recurso.url" target="_blank" rel="noopener noreferrer">
+            <span class="recurso-tipo">{{ recurso.tipo }}</span>
+            <span class="recurso-label">{{ recurso.label }}</span>
+            <i class="recurso-icon" aria-hidden="true">↗</i>
+          </a>
+        }
+      </div>
+    </section>
   </div>
 </section>

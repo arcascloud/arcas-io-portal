@@ -126,3 +126,18 @@ pre .l.k { color: var(--tut-hl); }
 @media (prefers-reduced-motion: reduce) {
   pre .l, .prog i { transition: none; opacity: 1; transform: none; }
 }
+.recursos { margin-top: 24px; }
+.recursos h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.recursos-grid { display: grid; gap: 12px; }
+@media (min-width: 640px) { .recursos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.recurso {
+  display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
+  border: 1px solid var(--tut-line); border-radius: 8px;
+  background: var(--tut-surf); color: var(--tut-ink); text-decoration: none;
+  transition: border-color .2s, transform .2s;
+}
+.recurso:hover { border-color: var(--tut-acc); transform: translateY(-2px); }
+.recurso:focus-visible { outline: 3px solid var(--tut-acc); outline-offset: 2px; }
+.recurso-tipo { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--tut-acc); font-weight: 700; }
+.recurso-label { font-size: .95rem; font-weight: 600; line-height: 1.35; }
+.recurso-icon { margin-top: auto; font-style: normal; color: var(--tut-mut); font-size: .9rem; }

@@ -141,6 +141,30 @@ Entrega: código, pruebas (firma válida, payload alterado, cert vencido).`),
   },
 ];
 
+interface Recurso {
+  label: string;
+  url: string;
+  tipo: string;
+}
+
+const RECURSOS: readonly Recurso[] = [
+  {
+    label: 'Readme.md',
+    url: 'https://github.com/arfloreshn/FirmaDigital/blob/main/README.md',
+    tipo: 'Documentación',
+  },
+  {
+    label: 'Facturas Electronica con NodeJ',
+    url: 'https://github.com/arfloreshn/FirmaDigital/blob/main/Especificaci%C3%B3n%20T%C3%A9cnica%20de%20Implementaci%C3%B3n.pdf',
+    tipo: 'PDF',
+  },
+  {
+    label: 'Firmando documentos con Java 8',
+    url: 'https://github.com/arfloreshn/FirmaDigital/blob/main/Guia%20de%20como%20firmar%20documentos%20con%20QR%20y%20Codigo%20de%20barra.pdf',
+    tipo: 'PDF',
+  },
+];
+
 @Component({
   selector: 'app-tutorial-json-factura-firmada',
   templateUrl: './tutorial-json-factura-firmada.html',
@@ -148,6 +172,7 @@ Entrega: código, pruebas (firma válida, payload alterado, cert vencido).`),
 })
 export class TutorialJsonFacturaFirmada {
   protected readonly pasos = PASOS;
+  protected readonly recursos = RECURSOS;
   protected readonly actual = signal(0);
   protected readonly reproduciendo = signal(false);
   protected readonly narracion = signal(false);
